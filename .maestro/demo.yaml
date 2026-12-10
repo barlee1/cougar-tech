@@ -69,13 +69,13 @@ name: Cougar Tech 8-step demo
 # ---------- Step 2: it's on the board in Ready ----------
 - tapOn:
     id: captionNext
-- assertVisible: "Jane Doe"
+- assertVisible: "Jane Doe,.*"
 - runFlow: pause.yaml
 
 # ---------- Step 3: Alex moves to In Progress, assigns, logs a diagnosis ----------
 - tapOn:
     id: captionNext
-- tapOn: "Jane Doe"
+- tapOn: "Jane Doe,.*"
 - runFlow: pause.yaml
 - tapOn:
     id: seg-in_progress
@@ -85,6 +85,10 @@ name: Cougar Tech 8-step demo
     id: noteInput
 - inputText: "Diagnosis: LCD cracked, touch still works. Ordered replacement display."
 - tapOn: "(?i)technician log"   # dismiss keyboard
+- scrollUntilVisible:
+    element:
+      id: addNote
+    direction: DOWN
 - tapOn:
     id: addNote
 - runFlow: pause.yaml
@@ -102,6 +106,10 @@ name: Cougar Tech 8-step demo
     id: noteInput
 - inputText: "Picked up from Alex. Display arrived, installing it now."
 - tapOn: "(?i)technician log"   # dismiss keyboard
+- scrollUntilVisible:
+    element:
+      id: addNote
+    direction: DOWN
 - tapOn:
     id: addNote
 - scrollUntilVisible:
@@ -121,7 +129,7 @@ name: Cougar Tech 8-step demo
     id: BackButton
 - tapOn:
     id: seg-contact_owner
-- assertVisible: "Tom Nguyen"
+- assertVisible: "Tom Nguyen,.*"
 - runFlow: pause.yaml
 - tapOn:
     id: seg-in_progress
@@ -130,7 +138,7 @@ name: Cougar Tech 8-step demo
 # ---------- Step 7: Contact Owner (timer resets), record contact, Complete ----------
 - tapOn:
     id: captionNext
-- tapOn: "Jane Doe"
+- tapOn: "Jane Doe,.*"
 - tapOn:
     id: seg-contact_owner
 - runFlow: pause.yaml
