@@ -1,98 +1,72 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+// VIEW: 4-lane board (R2). Segmented lane tabs with counts + cards.
+import { Stack, router } from 'expo-router';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { SegmentedControl } from '@/components/SegmentedControl';
+import { WorkOrderCard } from '@/components/WorkOrderCard';
+import { useBoardViewModel } from '@/viewmodels/useBoardViewModel';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function BoardScreen() {
+  const vm = useBoardViewModel();
+
+  const confirmReset = () =>
+    Alert.alert('Reset demo data?', 'Deletes everything and restores the seed orders.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Reset data', style: 'destructive', onPress: vm.resetDemo },
+    ]);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+    <View style={styles.screen}>
+      <Stack.Screen
+        options={{
+          headerLeft: () => (
+            <Pressable testID="resetDemo" onPress={confirmReset} hitSlop={8}>
+              <Text style={styles.reset}>Reset</Text>
+            </Pressable>
+          ),
+          headerRight: () => (
+            <Pressable testID="newOrder" onPress={() => router.push('/new')} hitSlop={8}>
+              <Text style={styles.newBtn}>+ New</Text>
+            </Pressable>
+          ),
+        }}
+      />
+      <View style={styles.tabs}>
+        <SegmentedControl
+          small
+          options={vm.laneTabs}
+          value={vm.selectedLane}
+          onChange={vm.setSelectedLane}
+        />
+      </View>
+      <View style={styles.legend}>
+        <Text style={[styles.legendItem, { color: '#34C759' }]}>● &lt;24h</Text>
+        <Text style={[styles.legendItem, { color: '#FF9500' }]}>● 24–48h</Text>
+        <Text style={[styles.legendItem, { color: '#FF3B30' }]}>● &gt;48h</Text>
+      </View>
+      <FlatList
+        data={vm.laneOrders}
+        keyExtractor={(o) => String(o.id)}
+        renderItem={({ item }) => (
+          <WorkOrderCard
+            order={item}
+            now={vm.now}
+            onPress={() => router.push({ pathname: '/order/[id]', params: { id: String(item.id) } })}
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        )}
+        ListEmptyComponent={<Text style={styles.empty}>No work orders in this lane.</Text>}
+        contentContainerStyle={{ paddingBottom: 40 }}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  screen: { flex: 1, backgroundColor: '#F2F2F7' },
+  tabs: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6 },
+  legend: { flexDirection: 'row', gap: 14, paddingHorizontal: 20, paddingBottom: 6 },
+  legendItem: { fontSize: 13, fontWeight: '500' },
+  empty: { textAlign: 'center', marginTop: 40, color: '#8E8E93', fontSize: 15 },
+  newBtn: { color: '#007AFF', fontSize: 17, fontWeight: '600' },
+  reset: { color: '#8E8E93', fontSize: 15 },
 });

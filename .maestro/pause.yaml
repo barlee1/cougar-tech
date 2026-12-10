@@ -1,0 +1,4 @@
+# ~3 s pause so the viewer can read the caption + screen.
+appId: host.exp.Exponent
+---
+- evalScript: ${var s = Date.now(); while (Date.now() - s < 3000) {} ; true}

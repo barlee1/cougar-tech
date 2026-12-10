@@ -1,0 +1,176 @@
+# Cougar Tech Repair: 8-step demo (IS 543 final). Runs in Expo Go on the iOS Simulator.
+# Prereq: `npx expo start` running and the app opened once in Expo Go.
+appId: host.exp.Exponent
+name: Cougar Tech 8-step demo
+---
+- openLink: exp://127.0.0.1:8081
+- extendedWaitUntil:
+    visible: "Acting as"
+    timeout: 30000
+
+# Return to the board if a previous run left us on another screen
+- runFlow:
+    when:
+      visible:
+        id: BackButton
+    commands:
+      - tapOn:
+          id: BackButton
+- runFlow:
+    when:
+      visible:
+        id: BackButton
+    commands:
+      - tapOn:
+          id: BackButton
+
+# Clean state: seed data back, captions at 1/10, Acting as Alex
+- tapOn:
+    id: resetDemo
+- tapOn: "Reset data"
+- tapOn:
+    id: acting-Alex
+- runFlow: pause.yaml
+
+# ---------- Step 1: create Jane Doe's work order ----------
+- tapOn:
+    id: captionNext
+- runFlow: pause.yaml
+- tapOn:
+    id: newOrder
+- tapOn:
+    id: field-customerName
+- inputText: "Jane Doe"
+- tapOn:
+    id: field-phone
+- inputText: "(801) 555-0142"
+- tapOn:
+    id: field-email
+- inputText: "jane.doe@example.com"
+- tapOn:
+    id: field-deviceMake
+- inputText: "Apple"
+- tapOn:
+    id: field-deviceModel
+- inputText: "MacBook Pro 14 inch"
+- tapOn:
+    id: field-problem
+- inputText: "Cracked screen"
+- tapOn: "(?i)device"   # dismiss keyboard
+- scrollUntilVisible:
+    element:
+      id: saveOrder
+    direction: DOWN
+- tapOn: "Under warranty"
+- runFlow: pause.yaml
+- tapOn:
+    id: saveOrder
+
+# ---------- Step 2: it's on the board in Ready ----------
+- tapOn:
+    id: captionNext
+- assertVisible: "Jane Doe"
+- runFlow: pause.yaml
+
+# ---------- Step 3: Alex moves to In Progress, assigns, logs a diagnosis ----------
+- tapOn:
+    id: captionNext
+- tapOn: "Jane Doe"
+- runFlow: pause.yaml
+- tapOn:
+    id: seg-in_progress
+- tapOn:
+    id: seg-Alex
+- tapOn:
+    id: noteInput
+- inputText: "Diagnosis: LCD cracked, touch still works. Ordered replacement display."
+- tapOn: "(?i)technician log"   # dismiss keyboard
+- tapOn:
+    id: addNote
+- runFlow: pause.yaml
+
+# ---------- Step 4: shift change, Sam reads the handoff and adds a note ----------
+- tapOn:
+    id: captionNext
+- tapOn:
+    id: acting-Sam
+- scrollUntilVisible:
+    element: "SHIFT HANDOFF.*"
+    direction: UP
+- runFlow: pause.yaml
+- tapOn:
+    id: noteInput
+- inputText: "Picked up from Alex. Display arrived, installing it now."
+- tapOn: "(?i)technician log"   # dismiss keyboard
+- tapOn:
+    id: addNote
+- scrollUntilVisible:
+    element: "SHIFT HANDOFF.*"
+    direction: UP
+- runFlow: pause.yaml
+
+# ---------- Step 5: Apple escalation (not built, caption says so) ----------
+- tapOn:
+    id: captionNext
+- runFlow: pause.yaml
+
+# ---------- Step 6: follow-up colors (red Tom, amber Priya) ----------
+- tapOn:
+    id: captionNext
+- tapOn:              # back to the board
+    id: BackButton
+- tapOn:
+    id: seg-contact_owner
+- assertVisible: "Tom Nguyen"
+- runFlow: pause.yaml
+- tapOn:
+    id: seg-in_progress
+- runFlow: pause.yaml
+
+# ---------- Step 7: Contact Owner (timer resets), record contact, Complete ----------
+- tapOn:
+    id: captionNext
+- tapOn: "Jane Doe"
+- tapOn:
+    id: seg-contact_owner
+- runFlow: pause.yaml
+- tapOn:
+    id: recordContact
+- runFlow: pause.yaml
+- tapOn:
+    id: seg-complete
+- runFlow: pause.yaml
+
+# ---------- Step 8: edit a field, then delete an order ----------
+- tapOn:
+    id: captionNext
+- tapOn:
+    id: editOrder
+- tapOn:
+    id: field-phone
+- eraseText: 30
+- inputText: "(801) 555-0199"
+- tapOn: "(?i)device"   # dismiss keyboard
+- scrollUntilVisible:
+    element:
+      id: saveEdit
+    direction: DOWN
+- tapOn:
+    id: saveEdit
+- runFlow: pause.yaml
+- scrollUntilVisible:
+    element:
+      id: deleteOrder
+    direction: DOWN
+- tapOn:
+    id: deleteOrder
+- runFlow: pause.yaml
+- tapOn: "Delete"
+- tapOn:
+    id: seg-complete
+- runFlow: pause.yaml
+
+# ---------- Done ----------
+- tapOn:
+    id: captionNext
+- runFlow: pause.yaml
